@@ -1,30 +1,29 @@
 
 from langchain_core.output_parsers import PydanticOutputParser
 
-from ..model import llm
-from ..prompts import REPLY_PROMPT
-from ..schemas import ReplyDraft
-from ..validation import invoke_with_retry
+from ..models.model import llm
+from ..models.schemas import ReplyDraft
+from ..prompts.prompts import REPLY_PROMPT
+from ..guardrails.validation import invoke_with_retry
 
 
-# Create Pydantic parser
+# Parser validates Gemini's response against the ReplyDraft schema.
 parser = PydanticOutputParser(pydantic_object=ReplyDraft)
 
-
-# Add output format instructions
+# Add formatting instructions to the prompt.
 reply_prompt = REPLY_PROMPT.partial(
     format_instructions=parser.get_format_instructions()
 )
 
 
-# Generate customer reply
 def generate_reply(
     customer_name: str,
     subject: str,
     body: str,
     analysis: str,
     guidelines: str
-):
+) -> ReplyDraft:
+    """Generate a customer support email reply."""
 
     result = invoke_with_retry(
         prompt=reply_prompt,

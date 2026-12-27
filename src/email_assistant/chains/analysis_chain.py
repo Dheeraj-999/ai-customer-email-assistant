@@ -1,24 +1,32 @@
 
 from langchain_core.output_parsers import PydanticOutputParser
 
-from ..model import llm
-from ..prompts import ANALYSIS_PROMPT
-from ..schemas import EmailAnalysis
-from ..validation import invoke_with_retry
+from ..models.model import llm
+from ..models.schemas import EmailAnalysis
+from ..prompts.prompts import ANALYSIS_PROMPT
+from ..guardrails.validation import invoke_with_retry
 
 
-# Create Pydantic parser
-parser = PydanticOutputParser(pydantic_object=EmailAnalysis)
+# Create Pydantic output parser
+parser = PydanticOutputParser(
+    pydantic_object=EmailAnalysis
+)
 
 
-# Add output format instructions
+# Add schema instructions to the prompt
 analysis_prompt = ANALYSIS_PROMPT.partial(
     format_instructions=parser.get_format_instructions()
 )
 
 
-# Analyze customer email
-def analyze_email(customer_name: str, subject: str, body: str):
+def analyze_email(
+    customer_name: str,
+    subject: str,
+    body: str
+) -> EmailAnalysis:
+    """
+    Analyze a customer email using Gemini.
+    """
 
     result = invoke_with_retry(
         prompt=analysis_prompt,
